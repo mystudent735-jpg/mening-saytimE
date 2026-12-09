@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="uz" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5-sinf Informatika | Paint: Nusxa olish, kesib tashlash va joylashtirish (45 daqiqalik dars)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#4f46e5',
+                            600: '#4338ca',
+                            700: '#3730a3',
+                            900: '#1e1b4b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        .step-active {
+            background-color: #4f46e5;
+            color: #ffffff;
+            border-color: #4f46e5;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+        }
+        .fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .paint-grid {
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 16px 16px;
+        }
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-500 selection:text-white">
+
+    <!-- YUQORI BOSHQARUV PANELI (45 DAQIQALIK TAYMER VA BALLAR) -->
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <!-- Dars nomi -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center font-bold text-lg shadow-md">
+                        <i class="fa-solid fa-palette"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-brand-50 text-brand-700">5-sinf Informatika</span>
+                            <span class="text-xs font-medium text-slate-500 hidden sm:inline">MS Paint • Grafik muharrir</span>
+                        </div>
+                        <h1 class="text-sm sm:text-lg font-extrabold text-slate-900 leading-tight">Tasvir qismlaridan nusxa olish, kesib tashlash va joylashtirish</h1>
+                    </div>
+                </div>
+
+                <!-- 45 Daqiqalik Real Vaqt Taymeri -->
+                <div class="flex items-center gap-2 sm:gap-3 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-regular fa-clock text-brand-600 text-lg"></i>
+                        <div>
+                            <div class="text-[10px] uppercase font-bold text-slate-500 leading-none">Dars vaqti (45:00)</div>
+                            <div id="lesson-timer" class="font-mono text-lg sm:text-xl font-bold text-slate-900 leading-tight">45:00</div>
+                        </div>
+                    </div>
+                    <div class="h-7 w-px bg-slate-300 mx-1"></div>
+                    <div class="flex items-center gap-1">
+                        <button id="btn-timer-toggle" onclick="toggleTimer()" title="Taymerni boshlash / to'xtatish" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition flex items-center gap-1 shadow-sm">
+                            <i class="fa-solid fa-play" id="timer-icon"></i>
+                            <span id="timer-btn-text" class="hidden md:inline">Boshlash</span>
+                        </button>
+                        <button onclick="resetTimer()" title="Vaqtni 45:00 ga qaytarish" class="p-1.5 rounded-lg bg-white hover:bg-slate-200 text-slate-600 border border-slate-300 text-xs transition">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Joriy bosqich va Umumiy ball -->
+                <div class="flex items-center gap-3">
+                    <div class="hidden lg:block text-right">
+                        <div class="text-[11px] font-semibold text-slate-500">Joriy bosqich limiti:</div>
+                        <div id="stage-time-badge" class="text-xs font-bold text-brand-700 bg-brand-50 px-2.5 py-0.5 rounded-md border border-brand-100">1-bosqich: 2 daqiqa</div>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl flex items-center gap-2">
+                        <i class="fa-solid fa-star text-amber-500"></i>
+                        <div>
+                            <div class="text-[10px] font-bold uppercase text-amber-700 leading-none">Ball</div>
+                            <div class="font-mono font-extrabold text-base text-amber-900 leading-tight"><span id="total-score">0</span> / 100</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7 BOSQICHLI NAVIGATSIYA MENYUSI -->
+            <nav class="mt-3 pt-2.5 border-t border-slate-100 overflow-x-auto pb-1">
+                <div class="flex items-center gap-1.5 min-w-max" id="stage-nav">
+                    <button onclick="goToStage(1)" data-stage="1" class="stage-btn step-active px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold transition flex items-center gap-1.5">
+                        <span class="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-[11px] font-bold">1</span>
+                        Tashkiliy qism <span class="opacity-75 font-normal">(2 daq)</span>
+                    </button>
+                    <button onclick="goToStage(2)" data-stage="2" class="stage-btn bg-white hover:bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold transition flex items-center gap-1.5">
+                        <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center text-[11px] font-bold">2</span>
+                        Muammoli vaziyat <span class="opacity-75 font-normal">(4 daq)</span>
+                    </button>
+                    <button onclick="goToStage(3)" data-stage="3" class="stage-btn bg-white hover:bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold transition flex items-center gap-1.5">
+                        <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center text-[11px] font-bold">3</span>
+                        Nazariya & Konspekt <span class="opacity-75 font-normal">(13 daq)</span>
+                    </button>
+                    <button onclick="goToStage(4)" data-stage="4" class="stage-btn bg-white hover:bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold transition flex items-center gap-1.5">
+                        <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center text-[11px] font-bold">4</span>
+                        Test nazorati <span class="opacity-75 font-normal">(5 daq)</span>
+                    </button>
+                    <button onclick="goToStage(5)" data-stage="5" class="stage-btn bg-white hover:bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold transition flex items-center gap-1.5">
+                        <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center text-[11px] font-bold">5</span>
+                        Paintda Amaliy Ish <span class="opacity-75 font-normal">(14 daq)</span>
+                    </button>
+                    <button onclick="goToStage(6)" data-stage="6" class="stage-btn bg-white hover:bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold transition flex items-center gap-1.5">
+                        <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center text-[11px] font-bold">6</span>
+                        Baholash & Refleksiya <span class="opacity-75 font-normal">(4 daq)</span>
+                    </button>
+                    <button onclick="goToStage(7)" data-stage="7" class="stage-btn bg-white hover:bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold transition flex items-center gap-1.5">
+                        <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center text-[11px] font-bold">7</span>
+                        Uyga vazifa <span class="opacity-75 font-normal">(3 daq)</span>
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ASOSIY KONTENT MAYDONI -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- O'QITUVCHI YO'RIQNOMASI (HAR BIR BOSQICH UCHUN DINAMIK O'ZGARADI) -->
+        <div class="mb-6 bg-indigo-50/90 border border-indigo-200 rounded-2xl overflow-hidden shadow-sm no-print">
+            <button onclick="toggleTeacherGuide()" class="w-full px-5 py-3 flex items-center justify-between text-left hover:bg-indigo-100/60 transition">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                    </span>
+                    <div>
+                        <span class="font-bold text-sm text-indigo-950">O‘qituvchi yo‘riqnomasi va metodik xarita</span>
+                        <span id="guide-stage-subtitle" class="ml-2 text-xs font-medium text-indigo-700">(1-bosqich: 2 daqiqa)</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 text-xs font-semibold text-indigo-700">
+                    <span id="guide-toggle-text">Yig‘ish</span>
+                    <i id="guide-toggle-icon" class="fa-solid fa-chevron-up transition-transform"></i>
+                </div>
+            </button>
+            <div id="teacher-guide-body" class="px-5 pb-4 pt-1 border-t border-indigo-200/70 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+                <div class="bg-white p-3.5 rounded-xl border border-indigo-100">
+                    <div class="font-bold text-indigo-900 mb-1 flex items-center gap-1.5">
+                        <i class="fa-solid fa-bullseye text-indigo-600"></i> Pedagogik maqsad
+                    </div>
+                    <p id="guide-goal" class="text-slate-600 leading-relaxed"></p>
+                </div>
+                <div class="bg-white p-3.5 rounded-xl border border-indigo-100">
+                    <div class="font-bold text-emerald-900 mb-1 flex items-center gap-1.5">
+                        <i class="fa-solid fa-user-tie text-emerald-600"></i> O‘qituvchi faoliyati
+                    </div>
+                    <p id="guide-teacher" class="text-slate-600 leading-relaxed"></p>
+                </div>
+                <div class="bg-white p-3.5 rounded-xl border border-indigo-100">
+                    <div class="font-bold text-amber-900 mb-1 flex items-center gap-1.5">
+                        <i class="fa-solid fa-users text-amber-600"></i> O‘quvchi faoliyati
+                    </div>
+                    <p id="guide-student" class="text-slate-600 leading-relaxed"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- 1-BOSQICH: TASHKILIY QISM (2 DAQIQA)                      -->
+        <!-- ========================================================= -->
+        <section id="stage-1" class="stage-section fade-in">
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-slate-100">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-brand-100 text-brand-700 mb-2">1-BOSQICH • 2 DAQIQA</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Salom, yosh rassomlar! Bugun Paint sirlarini o‘rganamiz!</h2>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center gap-3">
+                        <div class="text-right">
+                            <div class="text-xs text-slate-500">Dastur</div>
+                            <div class="font-bold text-sm text-slate-800">Microsoft Paint</div>
+                        </div>
+                        <i class="fa-solid fa-paintbrush text-2xl text-brand-600"></i>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+                    <div class="space-y-4">
+                        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles text-brand-600"></i> Bugungi darsda nimalarni bilib olasiz?
+                        </h3>
+                        <p class="text-slate-600 leading-relaxed">
+                            Kompyuterda rasm chizish qog‘ozga chizishdan nimasi bilan ustun? Qog‘ozda bir xil 10 ta daraxt yoki 10 ta yulduz chizish uchun 10 marta mehnat qilasiz. Kompyuterda esa <strong>bitta rasmni chizib, uni bir necha soniyada ko‘paytirish va joyini o‘zgartirish</strong> mumkin!
+                        </p>
+                        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2.5">
+                            <div class="font-bold text-sm text-slate-800">45 daqiqa davomida o‘rganadigan ko‘nikmalarimiz:</div>
+                            <ul class="space-y-2 text-sm text-slate-700">
+                                <li class="flex items-start gap-2">
+                                    <i class="fa-solid fa-circle-check text-emerald-600 mt-1"></i>
+                                    <span><strong>Belgilash (Select)</strong> asbobi va <em>Shaffof belgilash (Transparent selection)</em> sirini;</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <i class="fa-solid fa-circle-check text-emerald-600 mt-1"></i>
+                                    <span><strong>Nusxa olish (Ctrl + C)</strong> va <strong>Joylashtirish (Ctrl + V)</strong> yordamida rasmlarni ko‘paytirishni;</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <i class="fa-solid fa-circle-check text-emerald-600 mt-1"></i>
+                                    <span><strong>Kesib olish (Ctrl + X)</strong> orqali rasm qismini boshqa joyga ko‘chirishni;</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <i class="fa-solid fa-circle-check text-emerald-600 mt-1"></i>
+                                    <span><strong>MS Paint</strong> dasturida 3 ta qiziqarli amaliy topshiriqni mustaqil bajarishni!</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-brand-50 to-indigo-50 rounded-2xl p-6 border border-brand-100 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-lg font-bold text-brand-950 mb-3 flex items-center gap-2">
+                                <i class="fa-solid fa-clipboard-check text-brand-600"></i> Darsga tayyorgarlikni tekshiring
+                            </h3>
+                            <p class="text-sm text-brand-900/80 mb-4">Quyidagi tayyorgarlik bandlarini belgilang:</p>
+                            <div class="space-y-2.5">
+                                <label class="flex items-center gap-3 bg-white p-3 rounded-xl border border-brand-100 cursor-pointer hover:border-brand-300 transition">
+                                    <input type="checkbox" class="w-4 h-4 text-brand-600 rounded focus:ring-brand-500">
+                                    <span class="text-sm font-medium text-slate-700">Daftar va ruchka qisqa qoidalarni yozish uchun tayyor</span>
+                                </label>
+                                <label class="flex items-center gap-3 bg-white p-3 rounded-xl border border-brand-100 cursor-pointer hover:border-brand-300 transition">
+                                    <input type="checkbox" class="w-4 h-4 text-brand-600 rounded focus:ring-brand-500">
+                                    <span class="text-sm font-medium text-slate-700">Kompyuterda Microsoft Paint dasturi ishga tushirildi</span>
+                                </label>
+                                <label class="flex items-center gap-3 bg-white p-3 rounded-xl border border-brand-100 cursor-pointer hover:border-brand-300 transition">
+                                    <input type="checkbox" class="w-4 h-4 text-brand-600 rounded focus:ring-brand-500">
+                                    <span class="text-sm font-medium text-slate-700">Yuqori paneldagi 45:00 taymer ishga tushirildi</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 pt-4 border-t border-brand-200/60 flex items-center justify-between">
+                            <span class="text-xs font-semibold text-brand-800">Tayyormisiz? Muammoli vaziyatga o‘tamiz!</span>
+                            <button onclick="goToStage(2)" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md transition flex items-center gap-2">
+                                2-bosqichga o‘tish <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 2-BOSQICH: MUAMMOLI VAZIYAT VA MOTIVATSIYA (4 DAQIQA)      -->
+        <!-- ========================================================= -->
+        <section id="stage-2" class="stage-section hidden fade-in">
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+                <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700 mb-2">2-BOSQICH • 4 DAQIQA</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">Hayotiy muammo: Sardorning "Sehrli bog‘" rasmi</h2>
+                <p class="text-slate-600 mb-6">Keling, 5-sinf o‘quvchisi Sardorga yordam beramiz!</p>
+
+                <div class="bg-amber-50/80 border-l-4 border-amber-500 rounded-r-2xl p-5 sm:p-6 mb-6">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-xl shrink-0 shadow">
+                            <i class="fa-solid fa-tree"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg text-amber-950 mb-1">Vaziyat tavsifi:</h3>
+                            <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+                                Sardor Paint dasturida "Sehrli bog‘" rasmini chizmoqda. U 10 daqiqa davomida 1 ta juda chiroyli archa daraxti va 1 ta quyosh chizdi. Endi rasmga <strong>yana 8 ta xuddi shunday archa daraxti</strong> qo‘shishi kerak, quyoshni esa tasodifan yerning ustiga chizib qo‘yibdi — uni <strong>osmonga ko‘chirishi</strong> zarur. Dars tugashiga esa atigi 5 daqiqa qoldi!
+                            </p>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+                                <div class="bg-white p-3 rounded-xl border border-amber-200 text-xs">
+                                    <span class="font-bold text-rose-600 block mb-0.5"><i class="fa-solid fa-hourglass-half"></i> 1-muammo: Vaqt yetmaydi</span>
+                                    8 ta archani qaytadan bittalab chizishga 80 daqiqa ketadi!
+                                </div>
+                                <div class="bg-white p-3 rounded-xl border border-amber-200 text-xs">
+                                    <span class="font-bold text-rose-600 block mb-0.5"><i class="fa-solid fa-sun"></i> 2-muammo: Quyosh noto‘g‘ri joyda</span>
+                                    Quyoshni o‘chirg‘ich bilan o‘chirib, osmonga qayta chizish noqulay.
+                                </div>
+                                <div class="bg-white p-3 rounded-xl border border-amber-200 text-xs">
+                                    <span class="font-bold text-rose-600 block mb-0.5"><i class="fa-solid fa-square"></i> 3-muammo: Oq fon xalaqit beradi</span>
+                                    Archani ko‘chirganda uning atrofidagi oq to‘rtburchak boshqa rasmlarni yopib qo‘ymoqda!
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200">
+                        <h3 class="font-bold text-slate-900 mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-brain text-brand-600"></i> Sardorga qanday maslahat berasiz?
+                        </h3>
+                        <p class="text-sm text-slate-700 mb-4 font-medium">
+                            Sardor 5 daqiqa ichida ishini mukammal tugatishi uchun qaysi yo‘lni tanlashi kerak?
+                        </p>
+                        <div class="space-y-2.5">
+                            <button onclick="selectMotivationOption(1, false)" class="w-full text-left p-3.5 rounded-xl bg-white border border-slate-200 hover:border-brand-400 text-sm transition flex items-start gap-3">
+                                <span class="font-bold text-brand-600">A)</span>
+                                <span>Hamma rasmni o‘chirib, boshqatdan tezroq chizishga harakat qilsin.</span>
+                            </button>
+                            <button onclick="selectMotivationOption(2, true)" class="w-full text-left p-3.5 rounded-xl bg-white border border-slate-200 hover:border-brand-400 text-sm transition flex items-start gap-3">
+                                <span class="font-bold text-brand-600">B)</span>
+                                <span>Archani belgilab (Select), "Shaffof belgilash"ni yoqib nusxa olsin (Ctrl+C) va joylashtirsin (Ctrl+V); quyoshni esa kesib olib (Ctrl+X) osmonga ko‘chirsin!</span>
+                            </button>
+                            <button onclick="selectMotivationOption(3, false)" class="w-full text-left p-3.5 rounded-xl bg-white border border-slate-200 hover:border-brand-400 text-sm transition flex items-start gap-3">
+                                <span class="font-bold text-brand-600">C)</span>
+                                <span>Quyoshni o‘chirg‘ich (Eraser) bilan o‘chirib tashlab, osmonga yangi quyosh chizsin.</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-bold text-slate-900 mb-3 flex items-center gap-2">
+                                <i class="fa-solid fa-lightbulb text-amber-500"></i> Javob tahlili
+                            </h3>
+                            <div id="motivation-feedback" class="p-4 rounded-xl bg-slate-100 text-slate-600 text-sm leading-relaxed">
+                                Chap tomondagi variantlardan birini tanlang va +10 ball qo‘lga kiriting!
+                            </div>
+                        </div>
+
+                        <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
+                            <button onclick="goToStage(1)" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 text-xs font-semibold">
+                                <i class="fa-solid fa-arrow-left"></i> Oldingi
+                            </button>
+                            <button onclick="goToStage(3)" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md transition flex items-center gap-2">
+                                Nazariyani o‘rganish (13 daq) <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 3-BOSQICH: YANGI MAVZU — NAZARIYA VA KONSPEKT (13 DAQIQA)  -->
+        <!-- ========================================================= -->
+        <section id="stage-3" class="stage-section hidden fade-in">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm mb-6">
+                <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-200">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-brand-100 text-brand-700 mb-1">3-BOSQICH • 13 DAQIQA</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Nazariy bilimlar va Daftarga yozish uchun konspekt</h2>
+                    </div>
+                    <button onclick="switchTheoryTab('konspekt')" id="tab-btn-konspekt" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-book"></i> Daftarga yozish uchun Konspekt
+                    </button>
+                </div>
+
+                <div class="flex flex-wrap gap-2 mt-4">
+                    <button onclick="switchTheoryTab('mod1')" id="tab-btn-mod1" class="theory-tab-btn bg-brand-600 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition">
+                        1. Belgilash (Select) turlari
+                    </button>
+                    <button onclick="switchTheoryTab('mod2')" id="tab-btn-mod2" class="theory-tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3.5 py-2 rounded-xl text-xs font-bold transition">
+                        2. Nusxa olish & Joylashtirish
+                    </button>
+                    <button onclick="switchTheoryTab('mod3')" id="tab-btn-mod3" class="theory-tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3.5 py-2 rounded-xl text-xs font-bold transition">
+                        3. Kesib olish & Ko‘chirish
+                    </button>
+                    <button onclick="switchTheoryTab('mod4')" id="tab-btn-mod4" class="theory-tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3.5 py-2 rounded-xl text-xs font-bold transition">
+                        4. Jonli Paint Simulyatori
+                    </button>
+                </div>
+            </div>
+
+            <!-- MODUL 1: BELGILASH (SELECT) ASBOBI TURLARI -->
+            <div id="theory-mod1" class="theory-content space-y-6 fade-in">
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6">
+                    <div>
+                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold mb-2">1-QADAM: OBYEKTNI BELGILASH</span>
+                        <h3 class="text-xl font-extrabold text-slate-900">Nusxa olish yoki kesishdan oldin tasvir qismini BELGILASH shart!</h3>
+                        <p class="text-sm text-slate-600 mt-1">MS Paint dasturining <strong>Home (Asosiy)</strong> menyusidagi <strong>Image (Tasvir)</strong> guruhida <strong>Select (Belgilash)</strong> asbobi joylashgan.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs sm:text-sm">
+                        <div class="p-4 rounded-xl bg-blue-50 border border-blue-200">
+                            <div class="w-10 h-10 rounded-lg bg-blue-600 text-white flex items-center justify-center text-lg mb-2">
+                                <i class="fa-regular fa-square"></i>
+                            </div>
+                            <h4 class="font-bold text-blue-950 mb-1">1. To‘rtburchak shaklida</h4>
+                            <p class="text-slate-700 text-xs leading-relaxed"><strong>Rectangular selection</strong> — tasvirning to‘rtburchak yoki kvadrat shaklidagi qismini tezda ajratib olish uchun ishlatiladi.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-purple-50 border border-purple-200">
+                            <div class="w-10 h-10 rounded-lg bg-purple-600 text-white flex items-center justify-center text-lg mb-2">
+                                <i class="fa-solid fa-lasso"></i>
+                            </div>
+                            <h4 class="font-bold text-purple-950 mb-1">2. Ixtiyoriy shaklda</h4>
+                            <p class="text-slate-700 text-xs leading-relaxed"><strong>Free-form selection</strong> — murakkab shakldagi obyektlarni (masalan, bulut yoki gulni) qalam kabi aylantirib chizib belgilaydi.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+                            <div class="w-10 h-10 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-lg mb-2">
+                                <i class="fa-solid fa-expand"></i>
+                            </div>
+                            <h4 class="font-bold text-emerald-950 mb-1">3. Hammasini belgilash</h4>
+                            <p class="text-slate-700 text-xs leading-relaxed"><strong>Select all (Ctrl + A)</strong> — ishchi maydondagi butun rasmni bir vaqtning o‘zida to‘liq belgilaydi.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-amber-50 border-2 border-amber-400">
+                            <div class="w-10 h-10 rounded-lg bg-amber-500 text-white flex items-center justify-center text-lg mb-2">
+                                <i class="fa-solid fa-layer-group"></i>
+                            </div>
+                            <h4 class="font-bold text-amber-950 mb-1">4. Shaffof belgilash ⭐</h4>
+                            <p class="text-slate-700 text-xs leading-relaxed"><strong>Transparent selection</strong> — belgilangan rasm atrofidagi <em>oq fonni ko‘rinmas (shaffof)</em> qiladi, shunda rasm boshqa rasmlarni yopib qo‘ymaydi!</p>
+                        </div>
+                    </div>
+
+                    <!-- Fikrlash topshirig'i #1 -->
+                    <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <span class="text-xs font-bold text-brand-700 uppercase">Fikrlash topshirig‘i #1</span>
+                                <p class="text-sm font-semibold text-slate-900 mt-0.5">Belgilangan rasmni boshqa rasm ustiga qo‘yganda oq fon xalaqit bermasligi uchun Select menyusidan qaysi parametr yoqiladi?</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="text" id="mini-q1-input" placeholder="Masalan: Shaffof..." class="px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-brand-500">
+                                <button onclick="checkMiniTask(1)" class="px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">Tekshirish</button>
+                            </div>
+                        </div>
+                        <div id="mini-q1-feedback" class="mt-2 text-xs font-medium hidden"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODUL 2: NUSXA OLISH (COPY) VA JOYLASHTIRISH (PASTE) -->
+            <div id="theory-mod2" class="theory-content hidden space-y-6 fade-in">
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6">
+                    <div>
+                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold mb-2">2-QADAM: RASMNI KO‘PAYTIRISH</span>
+                        <h3 class="text-xl font-extrabold text-slate-900">Nusxa olish (Copy) va Joylashtirish (Paste) qanday ishlaydi?</h3>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <span class="px-2 py-0.5 rounded bg-brand-100 text-brand-800 font-mono font-bold text-xs">1. Copy (Ctrl + C)</span>
+                            <h4 class="font-bold text-slate-900 mt-2 mb-1">Nusxa olish</h4>
+                            <p class="text-slate-600 leading-relaxed">Belgilangan tasvir qismining <strong>nusxasini kompyuterning vaqtinchalik xotirasiga (Almashish buferiga)</strong> oladi. Asl rasm o‘z joyida qoladi.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-amber-50 border border-amber-200">
+                            <span class="px-2 py-0.5 rounded bg-amber-200 text-amber-900 font-mono font-bold text-xs">Almashish buferi</span>
+                            <h4 class="font-bold text-amber-950 mt-2 mb-1">Clipboard (Vaqtinchalik xotira)</h4>
+                            <p class="text-slate-700 leading-relaxed">Nusxa olingan yoki kesilgan rasm saqlanib turadigan maxsus xotira qutisi. Undagi rasmni cheksiz marta joylashtirish mumkin!</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+                            <span class="px-2 py-0.5 rounded bg-emerald-200 text-emerald-900 font-mono font-bold text-xs">2. Paste (Ctrl + V)</span>
+                            <h4 class="font-bold text-emerald-950 mt-2 mb-1">Joylashtirish</h4>
+                            <p class="text-slate-700 leading-relaxed">Almashish buferidagi rasmni varaqning <strong>yuqori chap burchagiga</strong> joylashtiradi. Sichqoncha bilan uni kerakli joyga surib qo‘yamiz.</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-sky-50 border border-sky-200 rounded-xl p-4 text-xs sm:text-sm text-slate-700">
+                        <strong><i class="fa-solid fa-bolt text-amber-500"></i> Tezkor usul (Sichqoncha siri):</strong> Paintda tasvir qismini belgilab, klaviaturadagi <strong>Ctrl</strong> tugmasini bosib turgan holda sichqoncha bilan sudrasangiz ham darhol nusxa hosil bo‘ladi!
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODUL 3: KESIB OLISH (CUT) VA O'CHIRISH FARQI -->
+            <div id="theory-mod3" class="theory-content hidden space-y-6 fade-in">
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6">
+                    <div>
+                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold mb-2">3-QADAM: JOYINI O‘ZGARTIRISH</span>
+                        <h3 class="text-xl font-extrabold text-slate-900">Kesib olish (Cut) va O‘chirish (Delete) o‘rtasidagi farq</h3>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-xl border border-slate-200">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="bg-sky-100 text-slate-900 font-bold">
+                                    <th class="p-3 border-b border-slate-200">Buyruq nomi</th>
+                                    <th class="p-3 border-b border-slate-200">Tezkor tugma</th>
+                                    <th class="p-3 border-b border-slate-200">Nima sodir bo‘ladi?</th>
+                                    <th class="p-3 border-b border-slate-200">Qachon ishlatiladi?</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 bg-white">
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-3 font-bold text-brand-700"><i class="fa-solid fa-copy"></i> Nusxa olish (Copy)</td>
+                                    <td class="p-3 font-mono font-bold">Ctrl + C</td>
+                                    <td class="p-3">Asl rasm joyida qoladi, nusxasi buferga olinadi.</td>
+                                    <td class="p-3">Bir xil rasmdan ko‘p yasash (bog‘, yulduzlar) uchun.</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-3 font-bold text-amber-700"><i class="fa-solid fa-scissors"></i> Kesib olish (Cut)</td>
+                                    <td class="p-3 font-mono font-bold">Ctrl + X</td>
+                                    <td class="p-3">Rasm asl joyidan <strong>olib tashlanadi</strong> va buferga joylanadi.</td>
+                                    <td class="p-3">Rasm qismini <strong>boshqa joyga ko‘chirish</strong> (Ctrl+V bilan) uchun.</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-3 font-bold text-rose-700"><i class="fa-solid fa-trash"></i> O‘chirish (Delete)</td>
+                                    <td class="p-3 font-mono font-bold">Delete (Del)</td>
+                                    <td class="p-3">Belgilangan qism butunlay yo‘q qilinadi, buferga tushmaydi.</td>
+                                    <td class="p-3">Keraksiz yoki xato chizilgan qismni yo‘qotish uchun.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Fikrlash topshirig'i #2 -->
+                    <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+                        <span class="text-xs font-bold text-brand-700 uppercase">Fikrlash topshirig‘i #2</span>
+                        <p class="text-sm font-semibold text-slate-900 mt-0.5 mb-2">Uyning eshigini chap tomondan o‘ng tomonga ko‘chirish uchun avval eshikni belgilab, qaysi tugmalar birikmasini bosish kerak?</p>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="checkMiniTask2('Ctrl+C')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-brand-500 text-xs font-mono font-bold">Ctrl + C</button>
+                            <button onclick="checkMiniTask2('Ctrl+X')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-brand-500 text-xs font-mono font-bold">Ctrl + X</button>
+                            <button onclick="checkMiniTask2('Delete')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-brand-500 text-xs font-mono font-bold">Delete</button>
+                        </div>
+                        <div id="mini-q2-feedback" class="mt-2 text-xs font-medium hidden"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODUL 4: JONLI PAINT BUYRUQLAR SIMULYATORI -->
+            <div id="theory-mod4" class="theory-content hidden space-y-6 fade-in">
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold mb-1">INTERAKTIV TAJRIBA</span>
+                            <h3 class="text-xl font-extrabold text-slate-900">Jonli Paint Simulyatori: Tugmalarni sinab ko‘ring!</h3>
+                        </div>
+                        <button onclick="resetPaintSim()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">
+                            <i class="fa-solid fa-rotate-left"></i> Qayta boshlash
+                        </button>
+                    </div>
+
+                    <!-- Paint Ribbon Paneli -->
+                    <div class="bg-slate-100 p-3 rounded-xl border border-slate-300 flex flex-wrap items-center gap-2">
+                        <button onclick="simAction('select')" id="sim-btn-select" class="px-3 py-2 rounded-lg bg-white border border-slate-300 hover:border-brand-500 text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-regular fa-square-full text-brand-600"></i> 1. Belgilash (Select)
+                        </button>
+                        <label class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-sm">
+                            <input type="checkbox" id="sim-transparent" onchange="toggleSimTransparent()" class="rounded text-brand-600">
+                            <span>Shaffof belgilash</span>
+                        </label>
+                        <div class="h-6 w-px bg-slate-300 mx-1"></div>
+                        <button onclick="simAction('copy')" class="px-3 py-2 rounded-lg bg-white border border-slate-300 hover:border-brand-500 text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-regular fa-copy text-blue-600"></i> Nusxa olish (Ctrl+C)
+                        </button>
+                        <button onclick="simAction('cut')" class="px-3 py-2 rounded-lg bg-white border border-slate-300 hover:border-amber-500 text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-scissors text-amber-600"></i> Kesib olish (Ctrl+X)
+                        </button>
+                        <button onclick="simAction('paste')" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-paste"></i> Joylashtirish (Ctrl+V)
+                        </button>
+                    </div>
+
+                    <!-- Paint Ishchi Maydoni -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                        <div id="paint-sim-canvas" class="lg:col-span-8 h-64 rounded-2xl border-2 border-slate-300 bg-sky-100 paint-grid relative overflow-hidden p-4 flex items-end justify-around">
+                            <!-- Asl daraxt -->
+                            <div id="sim-original-tree" class="relative p-2 transition-all">
+                                <div class="text-5xl select-none">🌲</div>
+                                <div class="text-[10px] font-bold text-center text-slate-700 mt-1">Asl daraxt</div>
+                            </div>
+                            <!-- Joylashtirilgan nusxalar shu yerga qo'shiladi -->
+                            <div id="sim-pasted-area" class="flex flex-wrap items-end gap-3"></div>
+                        </div>
+
+                        <div class="lg:col-span-4 bg-slate-900 text-slate-100 rounded-2xl p-4 flex flex-col justify-between text-xs">
+                            <div>
+                                <div class="font-bold text-amber-400 uppercase mb-2"><i class="fa-solid fa-terminal"></i> Almashish buferi (Clipboard) holati:</div>
+                                <div id="sim-clipboard-status" class="p-3 rounded-xl bg-slate-800 border border-slate-700 font-mono text-slate-300 mb-3">
+                                    Bufer bo‘sh (avval daraxtni belgilang!)
+                                </div>
+                                <div id="sim-log" class="text-slate-300 leading-relaxed">
+                                    <strong>Ko‘rsatma:</strong> Avval <em>"1. Belgilash (Select)"</em> tugmasini bosing, keyin <em>"Shaffof belgilash"</em>ni yoqing va <em>Ctrl+C</em> hamda <em>Ctrl+V</em> tugmalarini bosing!
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KONSPEKT BO'LIMI (DAFTARGA YOZISH UCHUN) -->
+            <div id="theory-konspekt" class="theory-content hidden fade-in">
+                <div class="bg-white rounded-2xl border-2 border-emerald-500 p-6 sm:p-8 shadow-md">
+                    <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-200 mb-6">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 mb-1">DAFTARGA KO‘CHIRIB YOZISH UCHUN</span>
+                            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">Mavzu konspekti: Tasvir qismlaridan nusxa olish, kesib tashlash va joylashtirish</h3>
+                        </div>
+                        <div class="flex items-center gap-2 no-print">
+                            <button onclick="copyKonspekt()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center gap-1.5 transition">
+                                <i class="fa-regular fa-copy"></i> Matnni nusxalash
+                            </button>
+                            <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center gap-1.5 transition">
+                                <i class="fa-solid fa-print"></i> Chop etish
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="konspekt-text-content" class="space-y-5 text-sm text-slate-800 leading-relaxed">
+                        <div>
+                            <h4 class="font-extrabold text-base text-brand-800 border-b border-brand-100 pb-1 mb-2">1. Asosiy tushunchalar</h4>
+                            <ul class="space-y-1.5 list-disc pl-5">
+                                <li><strong>Belgilash (Select)</strong> — tasvirning kerakli qismini ajratib olish asbobi. Uning 2 asosiy shakli bor: <em>To‘rtburchak shaklida</em> va <em>Ixtiyoriy shaklda (Free-form)</em>.</li>
+                                <li><strong>Shaffof belgilash (Transparent selection)</strong> — belgilangan rasm atrofidagi oq fonni shaffof (ko‘rinmas) qiluvchi rejim.</li>
+                                <li><strong>Almashish buferi (Clipboard)</strong> — nusxa olingan yoki kesib olingan rasm vaqtincha saqlanadigan kompyuter xotirasi.</li>
+                            </ul>
+                        </div>
+
+                        <div>
+                            <h4 class="font-extrabold text-base text-brand-800 border-b border-brand-100 pb-1 mb-2">2. Eng muhim tezkor tugmalar jadvali</h4>
+                            <div class="overflow-x-auto">
+                                <table class="w-full border border-slate-300 text-xs sm:text-sm">
+                                    <tr class="bg-slate-100 font-bold">
+                                        <th class="p-2.5 border border-slate-300">Buyruq (Inglizcha)</th>
+                                        <th class="p-2.5 border border-slate-300">Tugmalar</th>
+                                        <th class="p-2.5 border border-slate-300">Vazifasi</th>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-2.5 border border-slate-300 font-semibold">Nusxa olish (Copy)</td>
+                                        <td class="p-2.5 border border-slate-300 font-mono font-bold">Ctrl + C</td>
+                                        <td class="p-2.5 border border-slate-300">Asl rasmni joyida qoldirib, nusxasini buferga oladi.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-2.5 border border-slate-300 font-semibold">Kesib olish (Cut)</td>
+                                        <td class="p-2.5 border border-slate-300 font-mono font-bold">Ctrl + X</td>
+                                        <td class="p-2.5 border border-slate-300">Rasmni asl joyidan kesib, buferga oladi (ko‘chirish uchun).</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-2.5 border border-slate-300 font-semibold">Joylashtirish (Paste)</td>
+                                        <td class="p-2.5 border border-slate-300 font-mono font-bold">Ctrl + V</td>
+                                        <td class="p-2.5 border border-slate-300">Buferdagi rasmni varaqqa joylashtiradi.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-2.5 border border-slate-300 font-semibold">Bekor qilish (Undo)</td>
+                                        <td class="p-2.5 border border-slate-300 font-mono font-bold">Ctrl + Z</td>
+                                        <td class="p-2.5 border border-slate-300">Oxirgi bajarilgan xato harakatni orqaga qaytaradi.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-2.5 border border-slate-300 font-semibold">Hammasini belgilash (Select all)</td>
+                                        <td class="p-2.5 border border-slate-300 font-mono font-bold">Ctrl + A</td>
+                                        <td class="p-2.5 border border-slate-300">Butun rasmni to‘liq belgilaydi.</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-slate-200 flex justify-between items-center no-print">
+                        <span class="text-xs text-slate-500">Konspekt yozib olingach, bilimlarni test orqali tekshiramiz!</span>
+                        <button onclick="goToStage(4)" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md transition flex items-center gap-2">
+                            4-bosqich: Test nazoratiga o‘tish <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 4-BOSQICH: NAZARIY BILIMLARNI TEKSHIRISH — TEST (5 DAQIQA)  -->
+        <!-- ========================================================= -->
+        <section id="stage-4" class="stage-section hidden fade-in">
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm max-w-4xl mx-auto">
+                <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-slate-200">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-purple-100 text-purple-700 mb-1">4-BOSQICH • 5 DAQIQA</span>
+                        <h2 class="text-2xl font-extrabold text-slate-900">Nazariy bilimlarni tekshirish (5 ta test savoli)</h2>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-xs text-slate-500">Test jarayoni</div>
+                        <div class="font-bold text-sm text-brand-700"><span id="quiz-progress-text">1</span> / 5 savol</div>
+                    </div>
+                </div>
+
+                <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden my-5">
+                    <div id="quiz-progress-bar" class="bg-brand-600 h-full transition-all duration-300" style="width: 20%"></div>
+                </div>
+
+                <div id="quiz-container" class="space-y-5"></div>
+
+                <div id="quiz-summary" class="hidden text-center py-6 space-y-4">
+                    <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto">
+                        <i class="fa-solid fa-award"></i>
+                    </div>
+                    <h3 class="text-2xl font-extrabold text-slate-900">Test bosqichi yakunlandi!</h3>
+                    <p class="text-slate-600 max-w-md mx-auto">Siz 5 ta savoldan <strong id="quiz-correct-count" class="text-brand-700">0</strong> tasiga to‘g‘ri javob berdingiz va <strong id="quiz-earned-points" class="text-emerald-700">0</strong> ball to‘pladingiz.</p>
+                    <button onclick="goToStage(5)" class="px-6 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg transition inline-flex items-center gap-2">
+                        5-bosqich: MS Paintda Amaliy Ishga o‘tish <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 5-BOSQICH: MICROSOFT PAINTDA AMALIY VAZIFA (14 DAQIQA)     -->
+        <!-- ========================================================= -->
+        <section id="stage-5" class="stage-section hidden fade-in">
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-slate-200">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 mb-1">5-BOSQICH • 14 DAQIQA • KOMPYUTERDA BAJARILADI</span>
+                        <h2 class="text-2xl font-extrabold text-slate-900">Microsoft Paintda Amaliy Vazifa: "Sehrli bog‘ va Avtobus"</h2>
+                        <p class="text-sm text-slate-600 mt-1">Kompyuteringizda <strong>MS Paint</strong> dasturini oching va quyidagi 3 ta amaliy topshiriqni bajaring (har biri 15 ball).</p>
+                    </div>
+                </div>
+
+                <!-- 3 ta amaliy topshiriq kartasi -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 my-6">
+                    <button onclick="selectPaintTask(1)" id="ptask-btn-1" class="ptask-tab-btn p-4 rounded-xl border-2 border-brand-600 bg-brand-50 text-left transition">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-bold uppercase text-brand-700">1-amaliy topshiriq</span>
+                            <span id="ptask-status-1" class="text-xs font-bold text-slate-400"><i class="fa-regular fa-circle"></i></span>
+                        </div>
+                        <div class="font-extrabold text-slate-900 text-sm">🌲 Bitta daraxtdan "O‘rmon" yasash</div>
+                        <div class="text-xs text-slate-600 mt-0.5">Transparent selection + Ctrl+C + Ctrl+V</div>
+                    </button>
+                    <button onclick="selectPaintTask(2)" id="ptask-btn-2" class="ptask-tab-btn p-4 rounded-xl border-2 border-slate-200 bg-white hover:border-brand-300 text-left transition">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-bold uppercase text-slate-500">2-amaliy topshiriq</span>
+                            <span id="ptask-status-2" class="text-xs font-bold text-slate-400"><i class="fa-regular fa-circle"></i></span>
+                        </div>
+                        <div class="font-extrabold text-slate-900 text-sm">☀️ Quyosh va Bulutni ko‘chirish</div>
+                        <div class="text-xs text-slate-600 mt-0.5">Free-form selection + Ctrl+X + Ctrl+V</div>
+                    </button>
+                    <button onclick="selectPaintTask(3)" id="ptask-btn-3" class="ptask-tab-btn p-4 rounded-xl border-2 border-slate-200 bg-white hover:border-brand-300 text-left transition">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-bold uppercase text-slate-500">3-amaliy topshiriq</span>
+                            <span id="ptask-status-3" class="text-xs font-bold text-slate-400"><i class="fa-regular fa-circle"></i></span>
+                        </div>
+                        <div class="font-extrabold text-slate-900 text-sm">🚌 Avtobus g‘ildiraklari va derazalari</div>
+                        <div class="text-xs text-slate-600 mt-0.5">Simmetrik nusxalash va Ctrl+Z nazorati</div>
+                    </button>
+                </div>
+
+                <!-- Amaliy topshiriq ish maydoni -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Chap ustun: Qadamma-qadam yo'riqnoma -->
+                    <div class="lg:col-span-6 bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-4">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-bold">
+                            <i class="fa-solid fa-paintbrush"></i> MS Paintda bajarish ketma-ketligi
+                        </div>
+                        <h3 id="ptask-title" class="text-lg font-extrabold text-slate-900"></h3>
+                        <p id="ptask-goal" class="text-sm text-slate-700 leading-relaxed"></p>
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
+                            <div class="font-bold text-xs uppercase text-brand-700">Qadamma-qadam ko‘rsatma:</div>
+                            <ol id="ptask-steps" class="list-decimal pl-5 text-xs sm:text-sm text-slate-700 space-y-1.5"></ol>
+                        </div>
+                    </div>
+
+                    <!-- O'ng ustun: Bajarilganlik chek-listi va Baholash -->
+                    <div class="lg:col-span-6 bg-white rounded-2xl p-5 border border-slate-200 flex flex-col justify-between space-y-4">
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-sm mb-2 flex items-center gap-2">
+                                <i class="fa-solid fa-list-check text-emerald-600"></i> O‘z-o‘zini tekshirish chek-listi (Bajarib belgilang):
+                            </h4>
+                            <p class="text-xs text-slate-500 mb-3">Paint ekranida har bir qadamni bajarganingizdan so‘ng katakchalarni belgilang:</p>
+                            <div id="ptask-checklist" class="space-y-2.5"></div>
+                        </div>
+
+                        <div class="pt-4 border-t border-slate-100 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <button onclick="evaluatePaintTask()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition flex items-center gap-2">
+                                    <i class="fa-solid fa-check-double"></i> Topshiriqni tasdiqlash (+15 ball)
+                                </button>
+                                <button onclick="goToStage(6)" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs sm:text-sm transition">
+                                    6-bosqich: Yakuniy natijalar <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                            </div>
+                            <div id="ptask-feedback-box" class="hidden p-3.5 rounded-xl border text-xs sm:text-sm leading-relaxed"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 6-BOSQICH: YAKUNIY BAHOLASH VA REFLEKSIYA (4 DAQIQA)      -->
+        <!-- ========================================================= -->
+        <section id="stage-6" class="stage-section hidden fade-in">
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+                <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 mb-2">6-BOSQICH • 4 DAQIQA</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-6">Dars natijalari, Baholash va Refleksiya</h2>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-gradient-to-br from-slate-900 via-brand-900 to-indigo-950 text-white rounded-2xl p-6 shadow-lg flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between border-b border-white/15 pb-4 mb-4">
+                                <div>
+                                    <div class="text-xs uppercase tracking-widest text-indigo-300 font-bold">5-sinf Informatika</div>
+                                    <h3 class="text-xl font-extrabold">O‘quvchi natija varaqasi</h3>
+                                </div>
+                                <i class="fa-solid fa-medal text-3xl text-amber-400"></i>
+                            </div>
+
+                            <div class="space-y-3 text-sm">
+                                <div class="flex justify-between items-center bg-white/10 p-3 rounded-xl">
+                                    <span>Nazariya va muammoli topshiriqlar:</span>
+                                    <span class="font-mono font-bold text-amber-300"><span id="res-theory-pts">0</span> / 25 ball</span>
+                                </div>
+                                <div class="flex justify-between items-center bg-white/10 p-3 rounded-xl">
+                                    <span>5 ta nazariy test savollari:</span>
+                                    <span class="font-mono font-bold text-amber-300"><span id="res-quiz-pts">0</span> / 30 ball</span>
+                                </div>
+                                <div class="flex justify-between items-center bg-white/10 p-3 rounded-xl">
+                                    <span>MS Paint amaliy vazifalari (3 ta):</span>
+                                    <span class="font-mono font-bold text-amber-300"><span id="res-case-pts">0</span> / 45 ball</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 pt-4 border-t border-white/15 flex items-center justify-between">
+                            <div>
+                                <div class="text-xs text-indigo-200">Umumiy to‘plangan ball:</div>
+                                <div class="text-3xl font-mono font-extrabold text-emerald-400"><span id="res-total-pts">0</span> / 100</div>
+                            </div>
+                            <div id="res-grade-badge" class="px-4 py-2 rounded-xl bg-white/15 font-extrabold text-sm text-center">
+                                Baholanmoqda...
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200 space-y-4">
+                        <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-comments text-brand-600"></i> "3–2–1" Refleksiya va O‘z-o‘zini baholash
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-600">Darsni yakunlashdan oldin bugungi mavzuni qanchalik tushunganingizni belgilang:</p>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-2">Bugungi dars sizga yoqdimi?</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button onclick="selectMood(this, 'A’lo! Paintda Ctrl+C, Ctrl+X va Ctrl+V dan bemalol foydalana olaman.')" class="mood-btn p-3 rounded-xl bg-white border border-slate-200 hover:border-emerald-500 text-center transition">
+                                    <div class="text-2xl mb-1">🤩</div>
+                                    <div class="text-xs font-bold text-slate-800">To‘liq tushundim</div>
+                                </button>
+                                <button onclick="selectMood(this, 'Yaxshi, lekin uyda yana mashq qilaman.')" class="mood-btn p-3 rounded-xl bg-white border border-slate-200 hover:border-amber-500 text-center transition">
+                                    <div class="text-2xl mb-1">🙂</div>
+                                    <div class="text-xs font-bold text-slate-800">Qisman tushundim</div>
+                                </button>
+                                <button onclick="selectMood(this, 'Konspektni qayta o‘qib chiqishim kerak.')" class="mood-btn p-3 rounded-xl bg-white border border-slate-200 hover:border-rose-500 text-center transition">
+                                    <div class="text-2xl mb-1">🤔</div>
+                                    <div class="text-xs font-bold text-slate-800">Savollarim bor</div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Bugun o‘rgangan eng qiziqarli 1 ta usulingizni yozing:</label>
+                            <textarea id="reflection-note" rows="2" placeholder="Masalan: Shaffof belgilashni yoqib daraxtlarni ko‘paytirish juda qulay ekan..." class="w-full p-3 rounded-xl border border-slate-300 text-sm focus:border-brand-500 focus:outline-none"></textarea>
+                        </div>
+
+                        <div id="reflection-saved-msg" class="hidden text-xs font-bold text-emerald-700 bg-emerald-50 p-2.5 rounded-lg border border-emerald-200">
+                            <i class="fa-solid fa-check"></i> Refleksiya fikringiz saqlandi!
+                        </div>
+
+                        <div class="pt-2 flex justify-end">
+                            <button onclick="goToStage(7)" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow transition flex items-center gap-2">
+                                7-bosqich: Uyga vazifa <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 7-BOSQICH: UYGA VAZIFA (3 DAQIQA)                         -->
+        <!-- ========================================================= -->
+        <section id="stage-7" class="stage-section hidden fade-in">
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+                <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 mb-2">7-BOSQICH • 3 DAQIQA</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">Uyga vazifa: Paintda "O‘zbekiston bayrog‘i" yoki "Milliy naqsh"</h2>
+                <p class="text-slate-600 mb-6">Bugun o‘rgangan nusxa olish va joylashtirish ko‘nikmalarini uyda mustahkamlash topshirig‘i.</p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-indigo-50/70 rounded-2xl p-6 border border-indigo-200 space-y-4">
+                        <h3 class="font-bold text-lg text-indigo-950 flex items-center gap-2">
+                            <i class="fa-solid fa-list-ol text-indigo-600"></i> Amaliy uyga vazifa sharti:
+                        </h3>
+                        <p class="text-sm text-slate-700">
+                            Uydagi kompyuterda <strong>Microsoft Paint</strong> dasturini oching va quyidagi topshiriqlarni bajaring:
+                        </p>
+                        <ol class="space-y-2.5 text-sm text-slate-800 list-decimal pl-5">
+                            <li><strong>O‘zbekiston Respublikasi Davlat bayrog‘ini chizing:</strong> To‘g‘ri chiziq va to‘rtburchak shakllaridan foydalanib bayroq asosini (ko‘k, oq, yashil va qizil chiziqlarni) chizing.</li>
+                            <li><strong>12 ta yulduzni nusxalash usulida joylashtiring:</strong> Faqat <strong>1 ta</strong> besh qirrali oq yulduz chizing. Uni belgilab (<em>Transparent selection</em> yoqilgan holda), <strong>Ctrl+C</strong> va <strong>Ctrl+V</strong> yordamida 12 ta yulduzga ko‘paytiring (yuqori qatorda 3 ta, o‘rta qatorda 4 ta, pastki qatorda 5 ta).</li>
+                            <li><strong>Saqlash:</strong> Tayyor rasmni <code>Bayroq_5sinf.png</code> nomi bilan saqlang va keyingi darsda ko‘rsating.</li>
+                            <li><strong>Daftarda:</strong> Bugungi konspektdagi tezkor tugmalarni (Ctrl+C, Ctrl+X, Ctrl+V, Ctrl+Z, Ctrl+A) yod oling.</li>
+                        </ol>
+                    </div>
+
+                    <div class="bg-slate-900 text-slate-100 rounded-2xl p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-bold uppercase text-emerald-400">Uyga vazifa eslatmasi</span>
+                                <button onclick="copyHomeworkTemplate()" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition">
+                                    <i class="fa-regular fa-copy"></i> Matnni nusxalash
+                                </button>
+                            </div>
+                            <pre id="homework-template" class="font-mono text-xs bg-slate-950 p-4 rounded-xl border border-slate-800 overflow-x-auto leading-relaxed text-slate-300">5-sinf Informatika — Uyga vazifa
+Mavzu: Tasvir qismlaridan nusxa olish, kesib tashlash va joylashtirish
+
+1. MS Paint dasturida O'zbekiston bayrog'ini chizish:
+   - Faqat 1 ta oq yulduz chiziladi.
+   - Select -> Transparent selection yoqiladi.
+   - Ctrl + C (Nusxa olish) va Ctrl + V (Joylashtirish) orqali
+     12 ta yulduz (3 - 4 - 5 tartibida) joylashtiriladi.
+   - Xato bo'lsa Ctrl + Z bosiladi.
+
+2. Tezkor tugmalarni yodlash:
+   - Ctrl + C -> Nusxa olish
+   - Ctrl + X -> Kesib olish
+   - Ctrl + V -> Joylashtirish
+   - Ctrl + Z -> Bekor qilish</pre>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+                            <span>Ajoyib ishtirok uchun rahmat!</span>
+                            <span class="text-emerald-400 font-bold">Dars yakunlandi! <i class="fa-solid fa-flag-checkered"></i></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- XABARLAR UCHUN MAXSUS TOAST -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 text-xs sm:text-sm flex items-center gap-2.5 fade-in">
+        <i class="fa-solid fa-circle-info text-brand-400 text-base"></i>
+        <span id="toast-message"></span>
+    </div>
+
+    <!-- JAVASCRIPT: DARS LOGIKASI, TAYMER, PAINT SIMULYATORI, TESTLAR VA AMALIY VAZIFALAR -->
+    <script>
+        // ==========================================
+        // 1. GLOBAL HOLAT (STATE) VA BALL TIZIMI
+        // ==========================================
+        const state = {
+            currentStage: 1,
+            totalSeconds: 45 * 60,
+            timerRunning: false,
+            timerInterval: null,
+            guideOpen: true,
+            scores: {
+                motivation: 0, // max 10
+                mini1: 0,      // max 8
+                mini2: 0,      // max 7  (Jami nazariya = 25 ball)
+                quiz: 0,       // max 30 (5 * 6 ball)
+                paintTasks: [0, 0, 0] // max 45 (3 * 15 ball)
+            },
+            quizIndex: 0,
+            quizAnswered: [false, false, false, false, false],
+            quizCorrectCount: 0,
+            activePaintTask: 1,
+            taskChecklists: {
+                1: [false, false, false, false],
+                2: [false, false, false, false],
+                3: [false, false, false, false]
+            },
+            sim: {
+                selected: false,
+                transparent: false,
+                clipboard: null, // 'copy' or 'cut'
+                pastedCount: 0
+            }
+        };
+
+        // O'qituvchi yo'riqnomasi
+        const stagesMeta = {
+            1: {
+                title: "1-bosqich: 2 daqiqa",
+                goal: "5-sinf o‘quvchilarini darsga qiziqtirish, kompyuterda nusxa olish va ko‘chirishning qulayligini ko‘rsatish.",
+                teacher: "Salomlashadi, davomatni tekshiradi, taymerni ishga tushiradi va o‘quvchilarga MS Paint dasturini ochishni aytadi.",
+                student: "Ish joyini tayyorlaydi, MS Paint dasturini ochadi va dars maqsadlari bilan tanishadi."
+            },
+            2: {
+                title: "2-bosqich: 4 daqiqa",
+                goal: "Sardorning 'Sehrli bog‘' keysida bir xil obyektlarni qayta chizmasdan ko‘paytirish va joyini o‘zgartirish zaruratini anglatish.",
+                teacher: "Sardorning muammosini o‘qib beradi, A/B/C variantlarini o‘quvchilar bilan birga muhokama qiladi.",
+                student: "Muammoni tahlil qiladi, eng tezkor va to‘g‘ri usulni (B variant) tanlaydi."
+            },
+            3: {
+                title: "3-bosqich: 13 daqiqa",
+                goal: "Belgilash (Select) turlari, Transparent selection, Almashish buferi, Ctrl+C, Ctrl+X, Ctrl+V buyruqlarini o‘rgatish va konspekt yozdirish.",
+                teacher: "4 ta modulni va Jonli Paint Simulyatorini ekranda ko‘rsatib tushuntiradi, so‘ngra konspektni yozdiradi.",
+                student: "Jonli simulyatorda Ctrl+C, Ctrl+X, Ctrl+V tugmalarini sinaydi va qisqa konspektni daftariga ko‘chiradi."
+            },
+            4: {
+                title: "4-bosqich: 5 daqiqa",
+                goal: "O‘zlashtirilgan nazariy bilimlarni 5 ta mantiqiy va vaziyatli test savollari orqali tekshirish.",
+                teacher: "Test jarayonini nazorat qiladi; o‘quvchilar xato qilgan savollar bo‘yicha ekrandagi izohni tushuntiradi.",
+                student: "5 ta test savolini birma-bir mustaqil yechadi."
+            },
+            5: {
+                title: "5-bosqich: 14 daqiqa",
+                goal: "O‘quvchilarda Microsoft Paint dasturida tasvir qismlaridan nusxa olish, kesib olish va joylashtirish bo‘yicha amaliy ko‘nikma hosil qilish.",
+                teacher: "Kompyuterlar yonida yurib, o‘quvchilarning 3 ta amaliy topshiriqni (Daraxt, Quyosh, Avtobus) bajarishini kuzatadi va yordam beradi.",
+                student: "MS Paint dasturida 3 ta amaliy topshiriqni bajaradi va har bir qadamni chek-listda belgilaydi."
+            },
+            6: {
+                title: "6-bosqich: 4 daqiqa",
+                goal: "Dars davomida to‘plangan ballarni umumlashtirish, o‘quvchilarni rag‘batlantirish va refleksiya o‘tkazish.",
+                teacher: "Natija varaqasidagi ballar asosida o‘quvchilarni baholaydi va refleksiya fikrlarini tinglaydi.",
+                student: "O‘z bahosini ko‘radi, smayliklar orqali kayfiyatini belgilaydi va xulosasini yozadi."
+            },
+            7: {
+                title: "7-bosqich: 3 daqiqa",
+                goal: "O‘zbekiston bayrog‘idagi 12 ta yulduzni nusxalash usulida chizish orqali bilimlarni uyda mustahkamlash.",
+                teacher: "Uyga vazifa shartini tushuntiradi va darsni yakunlaydi.",
+                student: "Uyga vazifa ko‘rsatmasini yozib oladi."
+            }
+        };
+
+        // ==========================================
+        // 2. TAYMER VA NAVIGATSIYA FUNKSIYALARI
+        // ==========================================
+        function updateTimerDisplay() {
+            const mins = Math.floor(state.totalSeconds / 60);
+            const secs = state.totalSeconds % 60;
+            const display = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            const el = document.getElementById('lesson-timer');
+            el.textContent = display;
+
+            if (state.totalSeconds <= 300) {
+                el.classList.add('text-rose-600');
+            } else {
+                el.classList.remove('text-rose-600');
+            }
+        }
+
+        function toggleTimer() {
+            const btn = document.getElementById('btn-timer-toggle');
+            const icon = document.getElementById('timer-icon');
+            const text = document.getElementById('timer-btn-text');
+
+            if (state.timerRunning) {
+                clearInterval(state.timerInterval);
+                state.timerRunning = false;
+                btn.classList.replace('bg-amber-600', 'bg-emerald-600');
+                btn.classList.replace('hover:bg-amber-700', 'hover:bg-emerald-700');
+                icon.className = 'fa-solid fa-play';
+                text.textContent = 'Davom etish';
+            } else {
+                state.timerRunning = true;
+                btn.classList.replace('bg-emerald-600', 'bg-amber-600');
+                btn.classList.replace('hover:bg-emerald-700', 'hover:bg-amber-700');
+                icon.className = 'fa-solid fa-pause';
+                text.textContent = 'Pauza';
+                state.timerInterval = setInterval(() => {
+                    if (state.totalSeconds > 0) {
+                        state.totalSeconds--;
+                        updateTimerDisplay();
+                    } else {
+                        clearInterval(state.timerInterval);
+                        state.timerRunning = false;
+                        showToast("45 daqiqalik dars vaqti yakunlandi!");
+                    }
+                }, 1000);
+            }
+        }
+
+        function resetTimer() {
+            clearInterval(state.timerInterval);
+            state.timerRunning = false;
+            state.totalSeconds = 45 * 60;
+            updateTimerDisplay();
+            const btn = document.getElementById('btn-timer-toggle');
+            btn.className = 'px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition flex items-center gap-1 shadow-sm';
+            document.getElementById('timer-icon').className = 'fa-solid fa-play';
+            document.getElementById('timer-btn-text').textContent = 'Boshlash';
+            showToast("Taymer 45:00 ga qayta tiklandi.");
+        }
+
+        function goToStage(stageNum) {
+            state.currentStage = stageNum;
+
+            document.querySelectorAll('.stage-section').forEach(sec => sec.classList.add('hidden'));
+            const activeSec = document.getElementById(`stage-${stageNum}`);
+            if (activeSec) activeSec.classList.remove('hidden');
+
+            document.querySelectorAll('.stage-btn').forEach(btn => {
+                const s = Number(btn.getAttribute('data-stage'));
+                if (s === stageNum) {
+                    btn.className = 'stage-btn step-active px-3 py-1.5 rounded-lg border text-xs font-semibold transition flex items-center gap-1.5';
+                } else {
+                    btn.className = 'stage-btn bg-white hover:bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold transition flex items-center gap-1.5';
+                }
+            });
+
+            const meta = stagesMeta[stageNum];
+            document.getElementById('stage-time-badge').textContent = meta.title;
+            document.getElementById('guide-stage-subtitle').textContent = `(${meta.title})`;
+            document.getElementById('guide-goal').textContent = meta.goal;
+            document.getElementById('guide-teacher').textContent = meta.teacher;
+            document.getElementById('guide-student').textContent = meta.student;
+
+            if (stageNum === 6) {
+                updateSummaryPage();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleTeacherGuide() {
+            const body = document.getElementById('teacher-guide-body');
+            const text = document.getElementById('guide-toggle-text');
+            const icon = document.getElementById('guide-toggle-icon');
+            state.guideOpen = !state.guideOpen;
+            if (state.guideOpen) {
+                body.classList.remove('hidden');
+                text.textContent = 'Yig‘ish';
+                icon.style.transform = 'rotate(0deg)';
+            } else {
+                body.classList.add('hidden');
+                text.textContent = 'Ochish';
+                icon.style.transform = 'rotate(180deg)';
+            }
+        }
+
+        function updateTotalScore() {
+            const theoryPts = state.scores.motivation + state.scores.mini1 + state.scores.mini2;
+            const paintPts = state.scores.paintTasks.reduce((a, b) => a + b, 0);
+            const total = theoryPts + state.scores.quiz + paintPts;
+            document.getElementById('total-score').textContent = total;
+            return { theoryPts, quizPts: state.scores.quiz, paintPts, total };
+        }
+
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-message').textContent = msg;
+            box.classList.remove('hidden');
+            setTimeout(() => box.classList.add('hidden'), 3500);
+        }
+
+        // ==========================================
+        // 3. 2-BOSQICH: MUAMMOLI VAZIYAT LOGIKASI
+        // ==========================================
+        function selectMotivationOption(opt, isCorrect) {
+            const fb = document.getElementById('motivation-feedback');
+            if (isCorrect) {
+                fb.className = 'p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-sm leading-relaxed';
+                fb.innerHTML = `<strong><i class="fa-solid fa-circle-check text-emerald-600"></i> Barakalla! Eng to‘g‘ri va aqlli yechim! (+10 ball)</strong><br>
+                Bitta archani belgilab (<em>Transparent selection</em> yoqilgan holda) <strong>Ctrl+C</strong> va <strong>Ctrl+V</strong> qilsak, 1 daqiqada butun bog‘ hosil bo‘ladi. Quyoshni esa <strong>Ctrl+X</strong> bilan kesib olib osmonga ko‘chiramiz!`;
+                if (state.scores.motivation === 0) {
+                    state.scores.motivation = 10;
+                    updateTotalScore();
+                }
+            } else {
+                fb.className = 'p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-950 text-sm leading-relaxed';
+                fb.innerHTML = `<strong><i class="fa-solid fa-triangle-exclamation text-rose-600"></i> Bu juda ko‘p vaqt oladi!</strong><br>
+                Kompyuter bizning mehnatimizni yengillashtirish uchun yaratilgan. <strong>B variantni</strong> sinab ko‘ring!`;
+            }
+        }
+
+        // ==========================================
+        // 4. 3-BOSQICH: NAZARIYA VA JONLI PAINT SIMULYATORI
+        // ==========================================
+        function switchTheoryTab(tabId) {
+            document.querySelectorAll('.theory-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`theory-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.theory-tab-btn').forEach(btn => {
+                btn.className = 'theory-tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3.5 py-2 rounded-xl text-xs font-bold transition';
+            });
+            const activeBtn = document.getElementById(`tab-btn-${tabId}`);
+            if (activeBtn && tabId !== 'konspekt') {
+                activeBtn.className = 'theory-tab-btn bg-brand-600 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition';
+            }
+        }
+
+        function checkMiniTask(num) {
+            if (num === 1) {
+                const val = document.getElementById('mini-q1-input').value.trim().toLowerCase();
+                const fb = document.getElementById('mini-q1-feedback');
+                fb.classList.remove('hidden');
+                if (val.includes('shaffof') || val.includes('transparent')) {
+                    fb.className = 'mt-2 text-xs font-bold text-emerald-700';
+                    fb.innerHTML = `<i class="fa-solid fa-check-circle"></i> To‘g‘ri! <strong>Shaffof belgilash (Transparent selection)</strong> rejimi yoqiladi. (+8 ball)`;
+                    if (state.scores.mini1 === 0) {
+                        state.scores.mini1 = 8;
+                        updateTotalScore();
+                    }
+                } else {
+                    fb.className = 'mt-2 text-xs font-bold text-rose-600';
+                    fb.innerHTML = `<i class="fa-solid fa-xmark"></i> Noto‘g‘ri. 4-kartadagi sariq blokga qarang: "Sh..." harfi bilan boshlanadigan rejim.`;
+                }
+            }
+        }
+
+        function checkMiniTask2(choice) {
+            const fb = document.getElementById('mini-q2-feedback');
+            fb.classList.remove('hidden');
+            if (choice === 'Ctrl+X') {
+                fb.className = 'mt-2 text-xs font-bold text-emerald-700';
+                fb.innerHTML = `<i class="fa-solid fa-check-circle"></i> Ajoyib! Joyini o‘zgartirish uchun avval <strong>Ctrl + X</strong> (Kesib olish) bosiladi. (+7 ball)`;
+                if (state.scores.mini2 === 0) {
+                    state.scores.mini2 = 7;
+                    updateTotalScore();
+                }
+            } else {
+                fb.className = 'mt-2 text-xs font-bold text-rose-600';
+                fb.innerHTML = `<i class="fa-solid fa-xmark"></i> Ctrl+C nusxa oladi (eski joyida qoladi), Delete esa o‘chirib yuboradi. Ko‘chirish uchun boshqa tugma kerak!`;
+            }
+        }
+
+        // Jonli Paint Simulyatori funksiyalari
+        function simAction(action) {
+            const orig = document.getElementById('sim-original-tree');
+            const clipStatus = document.getElementById('sim-clipboard-status');
+            const log = document.getElementById('sim-log');
+            const pastedArea = document.getElementById('sim-pasted-area');
+
+            if (action === 'select') {
+                state.sim.selected = true;
+                orig.classList.add('border-2', 'border-dashed', 'border-brand-600');
+                if (!state.sim.transparent) orig.classList.add('bg-white');
+                log.innerHTML = `<strong class="text-emerald-400">1-qadam bajarildi:</strong> Daraxt uzuq-yuluq chiziq bilan belgilandi! Endi <em>Nusxa olish (Ctrl+C)</em> yoki <em>Kesib olish (Ctrl+X)</em> ni bosing.`;
+            } else if (action === 'copy') {
+                if (!state.sim.selected) {
+                    showToast("Avval 1. Belgilash (Select) tugmasini bosing!");
+                    return;
+                }
+                state.sim.clipboard = 'copy';
+                clipStatus.innerHTML = `📋 Buferda: <strong>🌲 Daraxt nusxasi</strong> (Asl rasm joyida qoldi)`;
+                log.innerHTML = `<strong class="text-sky-400">Nusxa olindi (Ctrl+C):</strong> Endi <em>Joylashtirish (Ctrl+V)</em> tugmasini bir necha marta bosing!`;
+            } else if (action === 'cut') {
+                if (!state.sim.selected) {
+                    showToast("Avval 1. Belgilash (Select) tugmasini bosing!");
+                    return;
+                }
+                state.sim.clipboard = 'cut';
+                orig.style.opacity = '0.15';
+                clipStatus.innerHTML = `✂️ Buferda: <strong>🌲 Kesib olingan daraxt</strong> (Asl joyidan olindi)`;
+                log.innerHTML = `<strong class="text-amber-400">Kesib olindi (Ctrl+X):</strong> Daraxt asl joyidan olindi. Endi <em>Joylashtirish (Ctrl+V)</em> ni bosing!`;
+            } else if (action === 'paste') {
+                if (!state.sim.clipboard) {
+                    showToast("Almashish buferi bo‘sh! Avval Nusxa oling yoki Kesib oling.");
+                    return;
+                }
+                if (state.sim.pastedCount >= 6) {
+                    showToast("Bog‘ daraxtlarga to‘ldi! Qayta boshlash tugmasini bosishingiz mumkin.");
+                    return;
+                }
+                state.sim.pastedCount++;
+                const bgClass = state.sim.transparent ? 'bg-transparent' : 'bg-white border border-slate-300';
+                const item = document.createElement('div');
+                item.className = `p-2 rounded-lg ${bgClass} transition-all fade-in`;
+                item.innerHTML = `<div class="text-5xl select-none">🌲</div><div class="text-[10px] font-bold text-center text-slate-700">#${state.sim.pastedCount}</div>`;
+                pastedArea.appendChild(item);
+
+                if (!state.sim.transparent) {
+                    log.innerHTML = `<strong class="text-amber-300">E’tibor bering!</strong> "Shaffof belgilash" o‘chiq bo‘lgani uchun daraxt atrofidagi <strong>oq fon</strong> ham birga joylashdi! Yuqoridan <em>Shaffof belgilash</em>ni yoqib ko‘ring.`;
+                } else {
+                    log.innerHTML = `<strong class="text-emerald-400">Ajoyib!</strong> "Shaffof belgilash" yoqilgani sababli daraxt oq fonsiz, osmon foniga chiroyli joylashdi!`;
+                }
+            }
+        }
+
+        function toggleSimTransparent() {
+            state.sim.transparent = document.getElementById('sim-transparent').checked;
+            const orig = document.getElementById('sim-original-tree');
+            if (state.sim.selected) {
+                if (state.sim.transparent) {
+                    orig.classList.remove('bg-white');
+                } else {
+                    orig.classList.add('bg-white');
+                }
+            }
+        }
+
+        function resetPaintSim() {
+            state.sim = { selected: false, transparent: false, clipboard: null, pastedCount: 0 };
+            document.getElementById('sim-transparent').checked = false;
+            const orig = document.getElementById('sim-original-tree');
+            orig.className = 'relative p-2 transition-all';
+            orig.style.opacity = '1';
+            document.getElementById('sim-pasted-area').innerHTML = '';
+            document.getElementById('sim-clipboard-status').innerHTML = 'Bufer bo‘sh (avval daraxtni belgilang!)';
+            document.getElementById('sim-log').innerHTML = '<strong>Ko‘rsatma:</strong> Avval <em>"1. Belgilash (Select)"</em> tugmasini bosing, keyin <em>"Shaffof belgilash"</em>ni yoqing va <em>Ctrl+C</em> hamda <em>Ctrl+V</em> tugmalarini bosing!';
+        }
+
+        function copyKonspekt() {
+            const text = document.getElementById('konspekt-text-content').innerText;
+            copyToClipboard(text, "Konspekt matni buferga nusxalandi!");
+        }
+
+        function copyHomeworkTemplate() {
+            const text = document.getElementById('homework-template').innerText;
+            copyToClipboard(text, "Uyga vazifa matni nusxalandi!");
+        }
+
+        function copyToClipboard(text, message) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(message);
+            } catch (e) {
+                showToast("Nusxalashda xatolik yuz berdi.");
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // ==========================================
+        // 5. 4-BOSQICH: 5 TA MANTIQIY TEST (BIRMA-BIR)
+        // ==========================================
+        const quizQuestions = [
+            {
+                type: "1-savol • Tezkor tugmalar",
+                question: "MS Paint dasturida belgilangan tasvir qismining nusxasini Almashish buferiga olish uchun qaysi tugmalar birikmasi bosiladi?",
+                options: [
+                    "Ctrl + V",
+                    "Ctrl + C",
+                    "Ctrl + X",
+                    "Ctrl + Z"
+                ],
+                correct: 1,
+                explanation: "<strong>To‘g‘ri!</strong> <strong>Ctrl + C</strong> (Copy) — belgilangan qismdan nusxa oladi. Ctrl+V esa joylashtiradi."
+            },
+            {
+                type: "2-savol • Shaffof belgilash",
+                question: "Yashil o‘tloq ustiga chizilgan gulni ko‘paytirganingizda gulning atrofida oq to‘rtburchak fon paydo bo‘lib, o‘tloqni yopib qo‘ydi. Buni tuzatish uchun Select menyusidan qaysi bandni belgilash kerak?",
+                options: [
+                    "Select all (Hammasini belgilash)",
+                    "Transparent selection (Shaffof belgilash)",
+                    "Free-form selection (Ixtiyoriy shaklda belgilash)",
+                    "Delete (O‘chirish)"
+                ],
+                correct: 1,
+                explanation: "<strong>A’lo!</strong> <em>Transparent selection (Shaffof belgilash)</em> yoqilsa, fon rangi (oq rang) shaffof bo‘ladi va asosiy rasmni yopmaydi."
+            },
+            {
+                type: "3-savol • Kesib olish va Nusxa olish farqi",
+                question: "Nusxa olish (Ctrl + C) va Kesib olish (Ctrl + X) buyruqlari o‘rtasidagi asosiy farq nimada?",
+                options: [
+                    "Hech qanday farqi yo‘q, ikkalasi ham bir xil ishlaydi",
+                    "Ctrl + C asl rasmni joyida qoldiradi, Ctrl + X esa asl rasmni o‘z joyidan olib tashlab buferga joylaydi",
+                    "Ctrl + X faqat matnlar uchun, Ctrl + C esa faqat rasmlar uchun ishlaydi",
+                    "Ctrl + X rasmni butunlay o‘chirib yuboradi va uni joylashtirib bo‘lmaydi"
+                ],
+                correct: 1,
+                explanation: "<strong>To‘g‘ri!</strong> <em>Ctrl + X</em> rasm qismini boshqa joyga <strong>ko‘chirish</strong> uchun ishlatiladi (asl joyidan yo‘qoladi)."
+            },
+            {
+                type: "4-savol • Belgilash asbobi turlari",
+                question: "Bir-biriga juda yaqin joylashgan egri chiziqli bulutni yonidagi daraxtga tegmasdan ajratib olish uchun Select asbobining qaysi turidan foydalanish qulay?",
+                options: [
+                    "Rectangular selection (To‘rtburchak shaklida belgilash)",
+                    "Free-form selection (Ixtiyoriy shaklda belgilash)",
+                    "Select all (Hammasini belgilash)",
+                    "Crop (Kesish)"
+                ],
+                correct: 1,
+                explanation: "<strong>To‘g‘ri!</strong> Murakkab shakldagi obyektlarni atrofidagi narsalarga tegmasdan qalam kabi aylantirib belgilash uchun <em>Free-form selection</em> ishlatiladi."
+            },
+            {
+                type: "5-savol • Xatoni tuzatish",
+                question: "Tasvirni joylashtirayotganda (Ctrl + V) tasodifan noto‘g‘ri joyga bosib yubordingiz. Oxirgi harakatni darhol orqaga qaytarish tugmasi qaysi?",
+                options: [
+                    "Ctrl + A",
+                    "Ctrl + S",
+                    "Ctrl + Z",
+                    "Ctrl + P"
+                ],
+                correct: 2,
+                explanation: "<strong>Barakalla!</strong> <strong>Ctrl + Z</strong> (Undo) — Paint va boshqa barcha dasturlarda oxirgi harakatni bekor qiladi."
+            }
+        ];
+
+        function renderQuizQuestion() {
+            const container = document.getElementById('quiz-container');
+            const summary = document.getElementById('quiz-summary');
+
+            if (state.quizIndex >= quizQuestions.length) {
+                container.classList.add('hidden');
+                summary.classList.remove('hidden');
+                document.getElementById('quiz-correct-count').textContent = state.quizCorrectCount;
+                document.getElementById('quiz-earned-points').textContent = state.scores.quiz;
+                return;
+            }
+
+            const q = quizQuestions[state.quizIndex];
+            document.getElementById('quiz-progress-text').textContent = state.quizIndex + 1;
+            document.getElementById('quiz-progress-bar').style.width = `${((state.quizIndex + 1) / quizQuestions.length) * 100}%`;
+
+            let optionsHtml = q.options.map((opt, idx) => `
+                <button onclick="handleQuizAnswer(${idx})" id="q-opt-${idx}" class="quiz-opt-btn w-full text-left p-4 rounded-xl border-2 border-slate-200 hover:border-brand-500 bg-slate-50 hover:bg-white transition flex items-start gap-3 text-sm font-medium text-slate-800">
+                    <span class="w-6 h-6 rounded-lg bg-white border border-slate-300 flex items-center justify-center text-xs font-bold shrink-0">${['A', 'B', 'C', 'D'][idx]}</span>
+                    <span>${opt}</span>
+                </button>
+            `).join('');
+
+            container.innerHTML = `
+                <div class="bg-brand-50/60 border border-brand-100 rounded-xl p-4">
+                    <span class="text-xs font-bold uppercase text-brand-700">${q.type}</span>
+                    <h3 class="text-base sm:text-lg font-bold text-slate-900 mt-1 leading-snug">${q.question}</h3>
+                </div>
+                <div class="space-y-2.5">${optionsHtml}</div>
+                <div id="quiz-explanation" class="hidden p-4 rounded-xl text-sm leading-relaxed"></div>
+                <div class="flex justify-end pt-2">
+                    <button id="btn-next-question" onclick="nextQuizQuestion()" disabled class="px-5 py-2.5 rounded-xl bg-slate-300 text-slate-500 font-bold text-sm cursor-not-allowed transition flex items-center gap-2">
+                        ${state.quizIndex === quizQuestions.length - 1 ? 'Testni yakunlash' : 'Keyingi savol'} <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            `;
+        }
+
+        function handleQuizAnswer(selectedIdx) {
+            if (state.quizAnswered[state.quizIndex]) return;
+            state.quizAnswered[state.quizIndex] = true;
+
+            const q = quizQuestions[state.quizIndex];
+            const isCorrect = selectedIdx === q.correct;
+
+            document.querySelectorAll('.quiz-opt-btn').forEach((btn, idx) => {
+                btn.disabled = true;
+                btn.classList.remove('hover:border-brand-500', 'hover:bg-white');
+                if (idx === q.correct) {
+                    btn.className = 'quiz-opt-btn w-full text-left p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 flex items-start gap-3 text-sm font-bold text-emerald-950';
+                } else if (idx === selectedIdx && !isCorrect) {
+                    btn.className = 'quiz-opt-btn w-full text-left p-4 rounded-xl border-2 border-rose-500 bg-rose-50 flex items-start gap-3 text-sm font-bold text-rose-950';
+                } else {
+                    btn.className = 'quiz-opt-btn w-full text-left p-4 rounded-xl border border-slate-200 bg-slate-50 opacity-60 flex items-start gap-3 text-sm text-slate-600';
+                }
+            });
+
+            const expBox = document.getElementById('quiz-explanation');
+            expBox.classList.remove('hidden');
+            if (isCorrect) {
+                state.quizCorrectCount++;
+                state.scores.quiz += 6;
+                updateTotalScore();
+                expBox.className = 'p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-sm leading-relaxed';
+                expBox.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i> ${q.explanation} <strong>(+6 ball)</strong>`;
+            } else {
+                expBox.className = 'p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-950 text-sm leading-relaxed';
+                expBox.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-600"></i> <strong>Noto‘g‘ri javob.</strong> ${q.explanation}`;
+            }
+
+            const nextBtn = document.getElementById('btn-next-question');
+            nextBtn.disabled = false;
+            nextBtn.className = 'px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md transition flex items-center gap-2 cursor-pointer';
+        }
+
+        function nextQuizQuestion() {
+            state.quizIndex++;
+            renderQuizQuestion();
+        }
+
+        // ==========================================
+        // 6. 5-BOSQICH: MS PAINTDA AMALIY VAZIFALAR
+        // ==========================================
+        const paintTasksData = {
+            1: {
+                title: "1-amaliy vazifa: Bitta archa daraxtidan 'Sehrli o‘rmon' yaratish",
+                goal: "MS Paint dasturida bitta daraxt chizib, uni Shaffof belgilash (Transparent selection) va Ctrl+C / Ctrl+V buyruqlari yordamida 5 ta daraxtdan iborat o‘rmonga aylantiring.",
+                steps: [
+                    "Paint varag‘ining pastki qismiga yashil rangli o‘tloq (Fill with color / Chelakcha asbobi bilan) chizing.",
+                    "Bitta chiroyli archa daraxti yoki gul chizing va ichini ranglang.",
+                    "<strong>Select (Belgilash)</strong> menyusini oching va eng pastidagi <strong>Transparent selection (Shaffof belgilash)</strong> bandiga belgi (✓) qo‘ying.",
+                    "Daraxtni to‘rtburchak shaklda belgilang, klaviaturada <strong>Ctrl + C</strong> (Nusxa olish) va 4 marta <strong>Ctrl + V</strong> (Joylashtirish) bosing.",
+                    "Hosil bo‘lgan daraxtlarni sichqoncha bilan o‘tloq bo‘ylab chiroyli joylashtiring."
+                ],
+                checklist: [
+                    "Yashil o‘tloq va 1 ta asl daraxt chizildi",
+                    "Select menyusidan 'Transparent selection' yoqildi",
+                    "Ctrl + C va Ctrl + V orqali 4 ta yangi daraxt nusxalandi",
+                    "Daraxtlar oq fonsiz o‘tloq ustiga joylashtirildi"
+                ]
+            },
+            2: {
+                title: "2-amaliy vazifa: Quyosh va bulutni kesib olib (Ctrl + X) osmonga ko‘chirish",
+                goal: "Tasvir qismini eski joyidan olib tashlab yangi joyga ko‘chirish (Kesib olish — Ctrl+X) hamda Ixtiyoriy shaklda belgilash (Free-form selection) ko‘nikmasini mashq qiling.",
+                steps: [
+                    "Varaqning pastki o‘ng burchagiga (noto‘g‘ri joyga) sariq rangli <strong>Quyosh</strong> va havorang <strong>Bulut</strong> chizing.",
+                    "Select menyusidan <strong>Free-form selection (Ixtiyoriy shaklda belgilash)</strong> asbobini tanlang.",
+                    "Sichqoncha tugmasini bosib turib, bulut atrofini qalam bilan chizgandek ehtiyotkorlik bilan aylantirib belgilang.",
+                    "Klaviaturada <strong>Ctrl + X</strong> (Kesib olish) tugmasini bosing — bulut pastdan yo‘qolib Almashish buferiga o‘tadi.",
+                    "<strong>Ctrl + V</strong> (Joylashtirish) tugmasini bosing va bulutni hamda quyoshni yuqoriga — osmonga ko‘chirib joylashtiring."
+                ],
+                checklist: [
+                    "Quyosh va bulut chizildi",
+                    "Free-form selection (Ixtiyoriy shaklda belgilash) ishlatildi",
+                    "Ctrl + X (Kesib olish) bilan obyekt eski joyidan olindi",
+                    "Ctrl + V bilan quyosh va bulut osmonga ko‘chirildi"
+                ]
+            },
+            3: {
+                title: "3-amaliy vazifa: Bitta g‘ildirak va derazadan 'Avtobus' yasash",
+                goal: "Bir xil geometrik qismlarni (g‘ildiraklar va derazalarni) nusxalash orqali simmetrik va tartibli avtobus rasmini yarating.",
+                steps: [
+                    "Shapes (Shakllar) bo‘limidan to‘rtburchakni tanlab, avtobusning asosiy korpusini chizing.",
+                    "Avtobusning chap tomoniga <strong>1 ta</strong> ikki qavatli doiradan iborat g‘ildirak va <strong>1 ta</strong> to‘rtburchak deraza chizing.",
+                    "G‘ildirakni belgilab, <strong>Ctrl + C</strong> va <strong>Ctrl + V</strong> yordamida ikkinchi g‘ildirakni hosil qiling va o‘ng tomonga qo‘ying.",
+                    "Derazani belgilab, <strong>Ctrl + C</strong> va <strong>Ctrl + V</strong> yordamida 4 ta bir xil derazani bir tekis qatorga joylashtiring.",
+                    "Agar biror joyda xato ketgan bo‘lsa, <strong>Ctrl + Z</strong> tugmasini bosib tuzating va rasmni saqlang!"
+                ],
+                checklist: [
+                    "Avtobus korpusi, 1 ta g‘ildirak va 1 ta deraza chizildi",
+                    "G‘ildirak nusxalanib (Ctrl+C, Ctrl+V) ikkinchi g‘ildirak qo‘yildi",
+                    "Deraza nusxalanib bir tekis qatorga joylashtirildi",
+                    "Tayyor rasm kompyuterga saqlandi"
+                ]
+            }
+        };
+
+        function selectPaintTask(taskNum) {
+            state.activePaintTask = taskNum;
+            const t = paintTasksData[taskNum];
+
+            [1, 2, 3].forEach(n => {
+                const btn = document.getElementById(`ptask-btn-${n}`);
+                if (n === taskNum) {
+                    btn.className = 'ptask-tab-btn p-4 rounded-xl border-2 border-brand-600 bg-brand-50 text-left transition';
+                } else {
+                    btn.className = 'ptask-tab-btn p-4 rounded-xl border-2 border-slate-200 bg-white hover:border-brand-300 text-left transition';
+                }
+            });
+
+            document.getElementById('ptask-title').textContent = t.title;
+            document.getElementById('ptask-goal').textContent = t.goal;
+            document.getElementById('ptask-steps').innerHTML = t.steps.map(s => `<li>${s}</li>`).join('');
+
+            const checks = state.taskChecklists[taskNum];
+            document.getElementById('ptask-checklist').innerHTML = t.checklist.map((item, idx) => `
+                <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:border-brand-400 transition">
+                    <input type="checkbox" ${checks[idx] ? 'checked' : ''} onchange="toggleTaskCheck(${taskNum}, ${idx}, this.checked)" class="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500">
+                    <span class="text-xs sm:text-sm font-medium text-slate-700">${item}</span>
+                </label>
+            `).join('');
+
+            document.getElementById('ptask-feedback-box').classList.add('hidden');
+        }
+
+        function toggleTaskCheck(taskNum, idx, isChecked) {
+            state.taskChecklists[taskNum][idx] = isChecked;
+        }
+
+        function evaluatePaintTask() {
+            const taskNum = state.activePaintTask;
+            const checks = state.taskChecklists[taskNum];
+            const doneCount = checks.filter(Boolean).length;
+            const fb = document.getElementById('ptask-feedback-box');
+            fb.classList.remove('hidden');
+
+            if (doneCount === 0) {
+                fb.className = 'p-3.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-xs sm:text-sm';
+                fb.innerHTML = `<i class="fa-solid fa-circle-exclamation text-amber-600"></i> Avval MS Paint dasturida topshiriqni bajaring va chek-listdagi katakchalarni belgilang!`;
+                return;
+            }
+
+            const pts = Math.round((doneCount / 4) * 15);
+            if (pts > state.scores.paintTasks[taskNum - 1]) {
+                state.scores.paintTasks[taskNum - 1] = pts;
+                updateTotalScore();
+            }
+
+            if (doneCount === 4) {
+                document.getElementById(`ptask-status-${taskNum}`).innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i> 15/15`;
+                fb.className = 'p-3.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-950 text-xs sm:text-sm';
+                fb.innerHTML = `<strong><i class="fa-solid fa-award text-emerald-600"></i> Barakalla! ${taskNum}-amaliy topshiriq to‘liq bajarildi! (+15 ball)</strong><br>O‘qituvchingizga Paint ekranidagi natijani ko‘rsating va keyingi topshiriqqa o‘ting.`;
+            } else {
+                document.getElementById(`ptask-status-${taskNum}`).innerHTML = `<span class="text-amber-600">${pts}/15</span>`;
+                fb.className = 'p-3.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-xs sm:text-sm';
+                fb.innerHTML = `<strong>4 tadan ${doneCount} ta qadam bajarildi (${pts}/15 ball).</strong> Barcha qadamlarni bajarib to‘liq 15 ball oling!`;
+            }
+        }
+
+        // ==========================================
+        // 7. 6-BOSQICH: NATIJALAR VA REFLEKSIYA
+        // ==========================================
+        function updateSummaryPage() {
+            const { theoryPts, quizPts, paintPts, total } = updateTotalScore();
+            document.getElementById('res-theory-pts').textContent = theoryPts;
+            document.getElementById('res-quiz-pts').textContent = quizPts;
+            document.getElementById('res-case-pts').textContent = paintPts;
+            document.getElementById('res-total-pts').textContent = total;
+
+            const badge = document.getElementById('res-grade-badge');
+            if (total >= 86) {
+                badge.textContent = "5 (A’lo daraja)";
+                badge.className = "px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-sm";
+            } else if (total >= 70) {
+                badge.textContent = "4 (Yaxshi daraja)";
+                badge.className = "px-4 py-2 rounded-xl bg-sky-500 text-slate-950 font-extrabold text-sm";
+            } else if (total >= 50) {
+                badge.textContent = "3 (Qoniqarli)";
+                badge.className = "px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-sm";
+            } else {
+                badge.textContent = "Topshiriqlarni yakunlang";
+                badge.className = "px-4 py-2 rounded-xl bg-white/15 text-white font-bold text-xs";
+            }
+        }
+
+        function selectMood(btn, msg) {
+            document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('ring-2', 'ring-brand-600', 'bg-brand-50'));
+            btn.classList.add('ring-2', 'ring-brand-600', 'bg-brand-50');
+            const saved = document.getElementById('reflection-saved-msg');
+            saved.classList.remove('hidden');
+            saved.innerHTML = `<i class="fa-solid fa-check"></i> Tanlovingiz qayd etildi: <em>"${msg}"</em>`;
+        }
+
+        // ==========================================
+        // SAHIFA YUKLANGANDA BOSHLANG'ICH SOZLAMALAR
+        // ==========================================
+        window.onload = function () {
+            goToStage(1);
+            renderQuizQuestion();
+            selectPaintTask(1);
+        };
+    </script>
+</body>
+</html>
